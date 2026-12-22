@@ -1,0 +1,43 @@
+## 版本历史
+
+> 公开版仅保留中性功能变更说明。更早的细节以仓库 git 历史与发布说明为准。
+
+- 2026-12-22 v3.5.32: 修复 `publish_check.sh` 当前树扫描在 UTF-8 locale 下遇非法多字节字节（GBK 等）时 `git grep` 正则提前中止导致的漏扫（`LC_ALL=C git grep -a --cached`）；历史扫描跳过二进制行的条件收紧为 `^Binary files .+ differ$`；README 徽章与 `SKILL.md` 版本号升至 v3.5.32。
+- 2026-12-22 v3.5.31: 修复 `publish_check.sh` 当前树扫描中 bash 命令替换剥离 NUL 导致的绕过（`abc\0knowledge_base_id=…` 粘连后无法命中）：`git grep -a --cached` 输出改落临时文件，由 python 按字节读入并保留 NUL 后扫描，临时文件随 trap 清理；README 徽章与 `SKILL.md` 版本号升至 v3.5.31。
+- 2026-12-22 v3.5.30: 修复 `publish_check.sh` 在 macOS 默认 bash 3.2 下 `rc=$GREP_RC）` 全角括号被并入变量名导致 `unbound variable` 的问题（改为 `${GREP_RC}`，git grep 失败路径恢复为按设计 exit 2）；`version-history.md` 的 v3.5.26 条目补列 `verify.py` 提示文案改动；README 徽章与 `SKILL.md` 版本号升至 v3.5.30。
+- 2026-12-22 v3.5.29: `publish_check.sh` 敏感扫描对无引号值跳过模板/表达式（`{…}`、`<…>`、`$…`、`…`、占位符），旧历史 `verify.py` 中 `knowledge_base_id={kb_val[:12]}...` 这类调试文案不再误报（真实字面量仍命中）；README 徽章与 `SKILL.md` 版本号升至 v3.5.29。
+- 2026-12-22 v3.5.28: `publish_check.sh` 敏感扫描把中文占位词「占位符」加入占位白名单（旧历史中 `knowledge_base_id=占位符` 提示文案不再误报，等号赋值的真实值仍命中）；`version-history.md` 的 v3.5.25–v3.5.27 条目补列 README 徽章与 SKILL 版本号；README 徽章与 `SKILL.md` 版本号升至 v3.5.28。
+- 2026-12-22 v3.5.27: `publish_check.sh` 当前树敏感扫描改为 `git grep -a --cached`（扫已暂存索引内容，含 NUL 的二进制文件也按文本扫描），并单独捕获 `git grep` 的退出码（>1 即 exit 2），不再因管道掩盖 git grep 失败而 fail-open；README 徽章与 `SKILL.md` 版本号升至 v3.5.27。
+- 2026-12-22 v3.5.26: `publish_check.sh` 的 python 敏感扫描改为按字节读入后宽松解码（含非 UTF-8 字节的历史/文件不再崩溃），且历史与当前树扫描的调用处检查退出码，扫描失败即 exit 2（杜绝 fail-open）；扫描同时识别冒号与等号赋值（`key: value` / `key=value`），引号键的裸值除代码变量引用外一律视为可疑、任意长度数字均命中；`version-history.md` 的 v3.5.24 条目补列 README 徽章与 SKILL 版本号；`scripts/verify.py` 的 G6 提示文案改为「knowledge_base_id 为占位符」（不再用等号写法）；README 徽章与 `SKILL.md` 版本号升至 v3.5.26。
+- 2026-12-22 v3.5.25: `publish_check.sh` 的 python 敏感扫描修正紧凑 JSON 数字值切分（引号键 + 裸数字值、1–3 位数字也可命中）、短标识符判定放宽至 3 字符；`mktemp` 模板改为结尾 `XXXXXX`（兼容 BSD/macOS 生成随机名）；`_UniqLoader` 只对显式键查重（允许 `<<: *anchor` 后被显式键覆盖）；KB 产物忽略与产物门禁改为前缀匹配（含 `.bak` 等后缀变体）；`render_html.py` 整页雷达筛选对非字符串 url 使用唯一哨兵，不再误吞多条异常条目；README 徽章与 `SKILL.md` 版本号升至 v3.5.25。
+- 2026-12-22 v3.5.24: `publish_check.sh` 敏感扫描改为 python 逐赋值检查（不再按整行丢弃占位符行，行内注释里的第二个非占位 `knowledge_base_id` 会被命中；支持单引号/双引号键值与 JSON/数字形式；修正 `x_knowledge_base_id`、单引号占位符误杀）；`_UniqLoader.construct_mapping` 先 `flatten_mapping` 再查重（支持良性 YAML merge 键）；无 PyYAML 的 taxonomy 回退拒绝任何含 `knowledge_base_id` 的非规范行（显式键等）；`render_html.py` 可选字段为非字符串标量（数字/列表等）时统一字符串化，卡片/雷达/整页不再抛错；`.gitignore` 与产物门禁命名对齐（`kb_tree*.json` 等、`taxonomy.local.*` 前缀）；`validate-weekly-output.mjs` 两处段注释改为 P0（与实现一致）；README 徽章与 `SKILL.md` 版本号升至 v3.5.24。
+- 2026-12-22 v3.5.23: `publish_check.sh` 的 taxonomy 检查覆盖 `assets/config` 与 `scripts/config` 下 `taxonomy.json/.yaml/.yml` 全部可能生效的配置（结构化解析、拒绝重复键、非字符串/非占位 `knowledge_base_id`）；历史与当前树扫描补 JSON 形式与非字符串 `knowledge_base_id`；`.gitignore` 与产物门禁覆盖 KB 体检/修复产出（`kb_tree.json`、`kb_audit.json`、`kb_url_cache.json`、`kb_repair_plan*`、`dup_analysis.json`）及 `taxonomy.local.*`；`render_html.py` 的 `_is_low` 捕获 `OverflowError`，可选字段为显式 `null` 时按空值处理；无 PyYAML 回退改进（去注释后判定、补 `\U` 八位转义与续行反斜杠检测）；`SKILL.md` 候选契约改称 8 字段（含 category）；`validate-weekly-output.mjs` 文件头注释与实际 P0/P1 分级一致；`test-prompts.json` 改为统一宽档位区间（高档 8.0–10.0 / 低档 4.0–7.0）；`ima-pitfalls.md` 与 `repair_kb_urls.py` 示例改用当前目录文件名；`version-history.md` 修正 v3.5.21 的转义条目归属；README 徽章升至 v3.5.23、第三方内容声明增列 README 自身示例。
+- 2026-12-22 v3.5.22: `publish_check.sh` 词表门禁拒绝重复键（YAML/JSON）、增加 `settings.yml` 检查、无 PyYAML 时改保守文本校验（对非常规写法拒绝；完整校验建议安装 PyYAML）；`taxonomy.yaml` 的 `knowledge_base_id` 改为按实际取值校验（不再出现占位符即放行），历史扫描只对「值本身为占位符」的行设白名单；`render_html.py` 分数转义捕获 `OverflowError`、`issue_date_js` 显式转义；`validate-weekly-output.mjs` 支持 `--help`；`audit_kb_entries.py` / `repair_kb_urls.py` / `analyze_duplicate_articles.py` 默认输出改为当前目录文件（不再写固定 `/tmp` 名）；`run_pipeline.py` 的 `--overrides` 临时配置目录在进程退出时清理；`test-prompts.json` 放宽为宽档位示例区间；`ima-pitfalls.md` 更新完整 URL 展示说明；`star-rating-design.md` 替换过时的 `star-export` 表述；合成示例分值改为不与历史标定重合的数值；README 示例链接改为完整 URL；`SKILL.md` 缺件约定文案补充 G8 正常跳过说明；`audit_kb_entries.py` 的 `--cache` 默认也改当前目录。
+- 2026-12-22 v3.5.21: `import_ima.py` 读取 `knowledge_base_id` 后统一转字符串（未加引号的纯数字 YAML 值不再触发 `AttributeError`），`inspect_ima.py` / `scan_kb_tree.py` / `repair_kb_urls.py` 的 KB_ID 读取同步转字符串；`render_html.py` 卡片与雷达区分数统一数值化并转义（字符串分数不再 `TypeError`）、`report_date` 转义；`fetch_yuanbao_supplement.py` 发布日期缺失/非法的条目不再进入待反查清单；`publish_check.sh` 词表门禁增加 PyYAML 结构化校验与 `settings.json` 检查（显式键/非规范写法亦拦截），并说明键缺失时以代码默认值 `[]` 为准；`install.sh`、`publish_check.sh`、`render_html.py`、`url_guard.py`、`scoring_engine.py` 支持 `--help`；登录态文件以 0600 预创建后再写入；`SKILL.md` 缺件约定文案补齐 G6/G9 与「(跳过)」说明；README 示例 URL 改为完整链接并注明示意；加星设计文档 G3 判据措辞与实现同步。
+- 2026-12-22 v3.5.20: 修复 `publish_check.sh` 词表门禁对空值（null）与引号键名的漏检；雷达区与卡片分数统一 HTML 转义；`import_ima.py` 存在被阻断条目时退出码非零；`fetch_yuanbao_supplement.py` 的 `--days` 时间窗真正生效并展示完整 URL；`analyze_duplicate_articles.py` 改用 `--out` 参数；`verify.py` 缺件时按 17 项完整计数（缺 `render_html.py` 的 G2/G3 与缺 `taxonomy.yaml` 的 G6 均显式计入）；Phase 2.5 可选热点聚合接口更新为 `aihot.news/api/v1/items` 并同步字段映射；`LICENSE` 改为 CC BY-SA 4.0 官方全文（版权署名移至 README）；`ima-level2-guide.md` 优先级表示例与 `taxonomy.yaml` 同步；示例特征值统一为 1–3；`ima-pitfalls.md` 修正 `--stdin` 用法说明；分类负数样例去批次日期注记。
+- 2026-12-22 v3.5.19: 一致性与安全加固：`publish_check.sh` 兴趣/地域词表检查覆盖行内列表与块状列表；`run_pipeline.py` 缺 pyyaml 时 `ima_import_threshold` 回退 7.0；`ima-level2-guide.md` 的精选条数与 14 类口径对齐；`build_candidates.py` / `regression_classify_strategy.py` 改为懒加载抓取产物并给出缺件提示；登录态文件写入权限收紧为 0600；`render_html.py` 仅允许 http(s) 链接；`SKILL.md` 补充可选公开 AI 热点聚合接口的数据流向说明；文档与脚本注释表述统一。
+- 2026-12-22 v3.5.18: `verify.py` 的 G6 改为严格校验（仓库版 `taxonomy.yaml` 的 `knowledge_base_id` 只允许占位符，真实 ID 只写 `~/.config/legal-weekly/taxonomy.local.yaml`）；`publish_check.sh` 增检查：`assets/config/settings.yaml` 的 `interest_keywords` / `jurisdiction_keywords` 须为空列表、`scoring-training.jsonl` 不得被跟踪；公开包统一使用 `assets/config/settings.yaml`（移除重复的 `scripts/config/settings.yaml`）；README 预期输出同步为默认 23 项（评分回归由 `LEGAL_WEEKLY_EXPECT_REGRESSION=1` 控制）；`references/全方位测试报告-2026-08-01.md` 重写为通用复盘。
+- 2026-12-22 v3.5.17: 无训练集默认态健壮性：`star_ingest.py` 训练集缺失时不报错（只记事件/统计并提示）；`scoring_engine.py` 配置查找改为 `assets/config` 优先；`verify.py` 评分回归改为显式环境变量开关；`adaptation-wizard.md` 更新示例配置；`build_candidates.py` 推荐语中性化；`.gitignore` 与 `publish_check.sh` 增 `scoring-training.jsonl/.json`。
+- 2026-12-22 v3.5.16: 公开版不再附带训练集与兴趣词表：移除 `assets/data/scoring-training.jsonl`（仅本地保留），新增 `assets/data/scoring-training.sample.jsonl` 格式示例与 README「训练集与兴趣词表（自行添加）」小节；`interest_keywords` 与默认兴趣词表改为空列表；无训练集时评分回归自动跳过。
+- 2026-12-22 v3.5.15: `url_guard.py` 改用 `urlparse.hostname` 校验并限 http(s)；`publish_check.sh` 补 session/.env/状态文件/数字 token 规则；加星设计文档改合成示例；地域词表改为配置项（默认空）；README 安全边界披露用量日志。
+- 2026-12-22 v3.5.14: 可执行性与一致性修复：加星事件 ID 加序号；HTML 渲染失败计入自检失败；`run-report.json`/运行日志随 `--out-dir` 隔离；`import_ima.py` 导入失败退出码非零；`render_html.py` 展示完整 URL、`star.enabled` 与 `radar_score_ceiling` 生效；`validate-weekly-output.mjs` 板块条数错误升为 P0；文档阈值/条数/门禁口径全面同步。
+- 2026-12-16 v3.5.13: 周报加星评价（Star Rating）落地：点星导出 → 入账事件流/批次统计/训练集上调 → 样本达标后分析；设计见 `references/star-rating-design.md`。
+- 2026-11-15 v3.5.12: 主文档瘦身：版本历史迁至本文件，SKILL.md 仅保留链接与索引。
+- 2026-10-01 v3.5.11: 规则版本哈希进 run-report；`needs_llm` 兜底原则；案号幻觉提示；决策权边界规则。
+- 2026-10-01 v3.5.10: Phase 2.5 国外源可选公开 AI 热点聚合接口；字段文档与长尾清理。
+- 2026-09-28 v3.5.9: 新增来源「人民司法杂志社」+ 来源级噪音过滤 + 加号流程工具化（`probe_account.py`）。
+- 2026-09-25 v3.5.8: 修正 `imported_cache` 语义与 `url_guard` 调用方式。
+- 2026-09-23 v3.5.7: 重复入库三机制修复（查重链路 / 抓取窗口 4 天 / 同名上传）。
+- 2026-09-23 v3.5.6: IMA 来源白名单：只让公众号内容入库。
+- 2026-09-22 v3.5.5: 截断 URL 防线（坑 10）+ 全库体检与修复工具。
+- 2026-09-18 v3.5.4: 发布包整理（打包脚本自检兜底）。
+- 2026-09-18 v3.5.3: 通道修复 + 打包脚本（playwright 自动安装、登录态过期补丁、移除上游同步段）。
+- 2026-09-16 v3.5.2: 登录态过期补丁、本地配置优先、队列收尾等可靠性修复。
+- 2026-09-10 v3.5.1: 门禁缺件显式计入总数。
+- 2026-09-10 v3.5.0: 期号/输出目录参数化、`--skip-ima`、`--overrides` 等可复现性参数。
+- 2026-09-08 v3.4.0: 新增静默失败巡检机制（`inspect_ima.py`）。
+- 2026-09-06 v3.3.0: 工程化改造：加载顺序、输出校验器、交付格式。
+- 2026-08-08 v3.2.0: 两段式重组（`verify.py --stage`、SKILL 瘦身至 references）。
+- 2026-08-07 v3.1.0: AI+法律国内外双源；`domestic_relevance` 语义扩展。
+- 2026-08-01 v3.0.0: k-NN 评分引擎 v3（法律七维 + AI 四维）。
+- 2026-07-29 v2.x: MP 跨号接口关闭后转为微信读书搜一搜 + 元宝反查双通道。

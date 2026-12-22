@@ -1,0 +1,74 @@
+__pycache__/
+.DS_Store
+周报_demo_*.md
+周报_*.md
+run-report.json
+ima_import_queue.jsonl
+ima_import_report.json
+
+# === 安全红线：以下文件包含登录态/凭证/隐私数据，严禁提交 ===
+# MP 后台登录态
+cache/
+session.json
+*.session.json
+*.sess
+
+# 微信读书/元宝登录态（*_login.py 产物）与抓取产物
+we*.json
+*.state.json
+mp_articles_weread.json
+mp_articles_163.json
+wx_links.json
+yuanbao_links.json
+yuanbao_links.json.bak-*
+candidates_merged.jsonl
+
+# 本地配置（含 API 凭证等敏感信息）
+config/.env
+.env
+.env.*
+.workbuddy/
+
+# 运行生成文件
+mp_articles.json
+imported_cache.jsonl
+queued_cache.jsonl
+failed_import.jsonl
+needs_llm_classify.jsonl
+candidates.jsonl
+周报_*.html
+demo_data_*.json
+*.pyc
+scripts/.workbuddy/
+
+# 一次性工作产物（候选快照/数据修复脚本/IMA 批次记录）
+candidates_curated.jsonl
+ai_legal_candidates.jsonl
+curate_2026*.py
+ima_cleanup_*.json
+ima_import_queue_*_done.jsonl
+
+# 产物归档目录（历史周报/队列归档/一次性审计快照——按 SKILL.md 维护规则移入此处；
+# 均属一次性产物，不入库）
+scripts/archive/
+
+# 周报加星评价运行数据（个人偏好信号，不入库）
+assets/data/stars/
+
+# 一次性候选快照 / 日期命名的数据修复脚本（不入库）
+scripts/candidates_*.jsonl
+scripts/_build_curated_*.py
+
+# 用户自建训练集（个人标注数据，不入库）
+assets/data/scoring-training.jsonl
+assets/data/scoring-training.json
+
+# KB 体检 / 修复 / 重复分析产出（含 KB_ID、条目标题、URL 等，不入库）
+kb_tree*
+kb_audit*
+kb_url_cache*
+kb_repair_plan*
+dup_analysis*
+
+# 本地部署配置（真实 KB_ID，只应放 ~/.config/legal-weekly/）
+taxonomy.local.*

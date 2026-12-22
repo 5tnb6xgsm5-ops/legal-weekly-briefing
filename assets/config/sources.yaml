@@ -1,0 +1,51 @@
+# 内容发现源配置
+# 开源用户：删除 fakeid 或设 mp_enabled: false 即可纯 WebSearch 运行
+
+mp:
+  enabled: true
+  # 微信公众平台后台 fakeid（从 MP 后台 URL 获取，非公众号原始 ID）
+  # 开源用户若无后台权限，直接留空列表或 enabled: false
+  # ⚠️ 2026-07-29 微信关闭 MP 跨号接口后，本段已**不再驱动抓取**——实际抓取入口是
+  #    scripts/fetch_weread_week.py 的 ACCOUNTS 数组（走微信读书搜一搜）。本段仅作档案记录。
+  accounts:
+    - name: "山东高法"
+      fakeid: "MzA5MDAxMjk5Ng=="
+    - name: "上海一中法院"
+      fakeid: "MjM5MjkwMDkxMA=="
+    - name: "上海二中院"
+      fakeid: "MzA4MzY3NjMxNw=="
+    # 中国应用法学：栏目级分级号——法库/法官办案心得/高端论坛≈tier2，资讯转载=tier4
+    - name: "中国应用法学"
+      fakeid: "MzU5NDcxMjc4Ng=="
+    # 人民司法杂志社：最高法机关刊《人民司法》的杂志社号。
+    # ⚠️ 运营号非内容号——推送多为征文启事/期号目录/订阅广告，单篇实务论文占比很低。
+    #    已在 fetch_weread_week.py 的 SKIP_PATTERNS 中按号硬过滤。
+    # 价值定位：固定栏目「司法解释理解与适用」——最高法业务庭在此解释自己起草的司法解释。
+    # fakeid: 无（该号未走 MP 后台通道，跨号接口已废弃）
+    - name: "人民司法杂志社"
+      fakeid: ""
+  # session 刷新脚本路径（可选）：仅当你自行提供会话刷新脚本时填写（相对路径或绝对路径均可），
+  # 留空表示不启用。MP 跨号接口已废弃，本段仅作档案记录，不影响抓取链路。
+  refresh_script: ""
+  per_account_limit: 30
+
+websearch:
+  # 必查关键词（通用）
+  # 可按自身执业领域增删
+  required_keywords:
+    - "最高法 最新发布 site:court.gov.cn"
+    - "国务院 法规更新 site:gov.cn"
+    - "最高人民法院 典型案例 入库案例"
+    - "法律 司法解释 征求意见稿"
+    - "AI 法律 法律科技 最新动态"
+  # 辅助：法院公众号（无结果不阻塞）
+  court_accounts:
+    - "山东高法"
+    - "上海一中法院"
+    - "上海二中院"
+    - "中国应用法学"
+    - "人民司法杂志社"
+  # 英文 AI+法律源（国际动态）
+  en_keywords:
+    - "AI law legal tech latest"
+    - "legal AI product launch"
