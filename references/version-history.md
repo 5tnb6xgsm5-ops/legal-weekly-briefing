@@ -2,6 +2,7 @@
 
 > 公开版仅保留中性功能变更说明。更早的细节以仓库 git 历史与发布说明为准。
 
+- 2026-12-24 v3.5.33: 修复 `publish_check.sh` 全历史扫描对「提交后又删除」的二进制正文漏扫：历史补丁改用 `LC_ALL=C git log --all -p --text … > "$LOG_RAW"` 落临时文件（`--text` 输出二进制正文，避免命令替换剥 NUL），显式检查 git log 退出码（>0 即 exit 2），由 python 按字节读入扫描，trap 清理 `LOG_RAW`；README 徽章与 `SKILL.md` 版本号升至 v3.5.33。
 - 2026-12-22 v3.5.32: 修复 `publish_check.sh` 当前树扫描在 UTF-8 locale 下遇非法多字节字节（GBK 等）时 `git grep` 正则提前中止导致的漏扫（`LC_ALL=C git grep -a --cached`）；历史扫描跳过二进制行的条件收紧为 `^Binary files .+ differ$`；README 徽章与 `SKILL.md` 版本号升至 v3.5.32。
 - 2026-12-22 v3.5.31: 修复 `publish_check.sh` 当前树扫描中 bash 命令替换剥离 NUL 导致的绕过（`abc\0knowledge_base_id=…` 粘连后无法命中）：`git grep -a --cached` 输出改落临时文件，由 python 按字节读入并保留 NUL 后扫描，临时文件随 trap 清理；README 徽章与 `SKILL.md` 版本号升至 v3.5.31。
 - 2026-12-22 v3.5.30: 修复 `publish_check.sh` 在 macOS 默认 bash 3.2 下 `rc=$GREP_RC）` 全角括号被并入变量名导致 `unbound variable` 的问题（改为 `${GREP_RC}`，git grep 失败路径恢复为按设计 exit 2）；`version-history.md` 的 v3.5.26 条目补列 `verify.py` 提示文案改动；README 徽章与 `SKILL.md` 版本号升至 v3.5.30。

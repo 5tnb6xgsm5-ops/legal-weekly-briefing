@@ -247,7 +247,7 @@ echo ""
 # 用 python 扫描：不按整行丢弃占位符行；逐次检查 knowledge_base_id 赋值，
 # 占位符（YOUR_* / your_kb_id / your_* / 作者ID）跳过，其余值（含行内注释里的第二个赋值）命中。
 SCAN_PY_FILE=$(mktemp "${TMPDIR:-/tmp}/wk-publish-scan.XXXXXX") || { echo "  ✗ 无法创建临时扫描脚本"; exit 2; }
-trap 'rm -f "$SCAN_PY_FILE" "${GREP_RAW:-}"' EXIT
+trap 'rm -f "$SCAN_PY_FILE" "${GREP_RAW:-}" "${LOG_RAW:-}"' EXIT
 cat > "$SCAN_PY_FILE" <<'PY'
 import re
 import sys
@@ -328,11 +328,16 @@ PY
 
 echo ""
 echo "  扫描 git 全历史敏感模式（耗时与仓库规模相关）..."
-if ! LOG_OUT=$(git log --all -p -- . ":(exclude)scripts/publish_check.sh" 2>/dev/null); then
-    echo "  ✗ git log 执行失败 — 无法完成历史扫描，拒绝给出通过结论"
+# 历史补丁落临时文件：`--text` 让二进制变更也输出正文（否则提交后删除的二进制正文不进行）；
+# 不经 bash 变量（命令替换会剥 NUL），由 python 按字节读入保留 NUL/非法字节；显式检查 git log 退出码。
+LOG_RAW=$(mktemp "${TMPDIR:-/tmp}/wk-publish-log.XXXXXX") || { echo "  ✗ 无法创建临时历史扫描文件"; exit 2; }
+LC_ALL=C git log --all -p --text -- . ":(exclude)scripts/publish_check.sh" > "$LOG_RAW" 2>/dev/null
+LOG_RC=$?
+if [ "$LOG_RC" -gt 0 ]; then
+    echo "  ✗ git log 执行失败（rc=${LOG_RC}）— 无法完成历史扫描，拒绝给出通过结论"
     exit 2
 fi
-if ! HITS=$(printf '%s\n' "$LOG_OUT" | python3 "$SCAN_PY_FILE"); then
+if ! HITS=$(python3 "$SCAN_PY_FILE" "$LOG_RAW"); then
     echo "  ✗ 敏感扫描执行失败 — 无法完成历史扫描，拒绝给出通过结论"
     exit 2
 fi

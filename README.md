@@ -6,7 +6,7 @@
 [![Level 1](https://img.shields.io/badge/Level%201-zero--deps-blue)](scripts/scoring_engine.py)
 [![CC BY-SA 4.0](https://img.shields.io/badge/license-CC%20BY--SA%204.0-green.svg)](LICENSE)
 [![community](https://img.shields.io/badge/community-open%20source-7c5e3e)](https://github.com/5tnb6xgsm5-ops/legal-weekly-briefing)
-[![version](https://img.shields.io/badge/version-v3.5.32-7c5e3e)](https://github.com/5tnb6xgsm5-ops/legal-weekly-briefing/releases)
+[![version](https://img.shields.io/badge/version-v3.5.33-7c5e3e)](https://github.com/5tnb6xgsm5-ops/legal-weekly-briefing/releases)
 
 > [查看 Demo 周报效果](https://github.com/5tnb6xgsm5-ops/legal-weekly-briefing/blob/main/assets/showcase/demo-weekly.png)
 
